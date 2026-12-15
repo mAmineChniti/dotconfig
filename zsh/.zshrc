@@ -121,51 +121,51 @@ alias search="fzf -m --preview='bat --color=always {}'"
 alias Desktop="cd ~/Desktop"
 alias Downloads="cd ~/Downloads"
 pc() {
-  if [ $# -eq 0 ]; then
-    echo "Usage: pc <package1> <package2> ..."
-    return 1
-  fi
-  sudo pacman -S "$@"
+	if [ $# -eq 0 ]; then
+		echo "Usage: pc <package1> <package2> ..."
+		return 1
+	fi
+	sudo pacman -S "$@"
 }
 pcr() {
-  if [ $# -eq 0 ]; then
-    echo "Usage: pcr <package1> <package2> ..."
-    return 1
-  fi
-  sudo pacman -Rns "$@"
+	if [ $# -eq 0 ]; then
+		echo "Usage: pcr <package1> <package2> ..."
+		return 1
+	fi
+	sudo pacman -Rns "$@"
 }
 yy() {
-  if [ $# -eq 0 ]; then
-    echo "Usage: yy <package1> <package2> ..."
-    return 1
-  fi
-  yay -S "$@"
+	if [ $# -eq 0 ]; then
+		echo "Usage: yy <package1> <package2> ..."
+		return 1
+	fi
+	yay -S "$@"
 }
 yyr() {
-  if [ $# -eq 0 ]; then
-    echo "Usage: yyr <package1> <package2> ..."
-    return 1
-  fi
-  yay -Rns "$@"
+	if [ $# -eq 0 ]; then
+		echo "Usage: yyr <package1> <package2> ..."
+		return 1
+	fi
+	yay -Rns "$@"
 }
 
 # Arch Linux required packages for this config:
 # pacman: zsh colorls bat fzf zoxide atuin go tmuxifier bun nvm brew neovim
 # AUR: colorls tmuxifier linuxbrew (if not installed by other means)
 if [ -d "/home/linuxbrew/.linuxbrew" ]; then
-  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+	eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
 fi
 if [ -f ~/.dir_colors/dircolors ]; then
-  eval "$(dircolors ~/.dir_colors/dircolors)"
+	eval "$(dircolors ~/.dir_colors/dircolors)"
 fi
 
-if command -v tmux &> /dev/null && [ -z "$TMUX" ]; then
-  tmux attach-session -t default || tmux new-session -s default
+if command -v tmux &>/dev/null && [ -z "$TMUX" ]; then
+	tmux attach-session -t default || tmux new-session -s default
 fi
 
 # bun completions
 if [ -s "$HOME/.bun/_bun" ]; then
-  source "$HOME/.bun/_bun"
+	source "$HOME/.bun/_bun"
 fi
 
 # bun
@@ -174,39 +174,39 @@ export PATH="$BUN_INSTALL/bin:$PATH"
 
 export PATH="$HOME/.tmuxifier/bin:$PATH"
 if command -v tmuxifier &>/dev/null; then
-  eval "$(tmuxifier init -)"
+	eval "$(tmuxifier init -)"
 fi
 export PATH="$HOME/.local/bin:$PATH"
 if [ -f "$HOME/.fzf.zsh" ]; then
-  source "$HOME/.fzf.zsh"
+	source "$HOME/.fzf.zsh"
 fi
 
 # Prefer singular secrets filename used by some setups, fall back to
 # the stow-managed `~/.zsh_secrets` if present.
 if [ -f "${HOME}/.zsh_secret" ]; then
-  source "${HOME}/.zsh_secret"
+	source "${HOME}/.zsh_secret"
 elif [ -f "${HOME}/.zsh_secrets" ]; then
-  source "${HOME}/.zsh_secrets"
+	source "${HOME}/.zsh_secrets"
 fi
 # If a GEMINI_API_KEY was set in the secrets file, export it so child
 # processes (terminal, nvim, etc.) inherit it.
 if [[ -n "${GEMINI_API_KEY-}" ]]; then
-  export GEMINI_API_KEY
+	export GEMINI_API_KEY
 fi
 eval "$(zoxide init zsh)"
 
 if [ -f "$HOME/.atuin/bin/env" ]; then
-  . "$HOME/.atuin/bin/env"
+	. "$HOME/.atuin/bin/env"
 fi
 
 if command -v atuin &>/dev/null; then
-  eval "$(atuin init zsh)"
+	eval "$(atuin init zsh)"
 fi
 if command -v cpg &>/dev/null; then
-  alias cp='/usr/local/bin/cpg -g'
+	alias cp='/usr/local/bin/cpg -g'
 fi
 if command -v mvg &>/dev/null; then
-  alias mv='/usr/local/bin/mvg -g'
+	alias mv='/usr/local/bin/mvg -g'
 fi
 
 export PATH="$HOME/.local/share/gem/ruby/3.4.0/bin:$PATH"
@@ -216,8 +216,24 @@ export ELECTRON_ENABLE_WAYLAND=1
 
 export JAVA_HOME=/usr/lib/jvm/default
 export PATH=$JAVA_HOME/bin:$PATH
+export PATH="$HOME/.config/composer/vendor/bin:$PATH"
 
 export HOMEBREW_NO_ENV_HINTS=1
 export EDITOR=nvim
 export VISUAL=nvim
+export SUDO_EDITOR=nvim
+export XAUTHORITY="$HOME/.Xauthority"
+# sudo nvim now shares your config via /root/.config/nvim symlink + Wayland/X11
+# clipboard passthrough via /etc/sudoers.d/99-nvim-wayland-clipboard.
+# Preferred way to edit root files (runs nvim as YOU = 100% config + clipboard):
+#   sudoedit /etc/hosts  (or: sudo -e /etc/hosts)
+alias se='sudoedit'
+alias svim='sudoedit'
+# Fallback for when you really need root nvim (e.g. browsing dirs as root):
+snvim() { sudo nvim "$@"; }
 export CHROME_EXECUTABLE="/usr/bin/google-chrome-stable"
+
+# End of LM Studio CLI section
+export GHIDRA_INSTALL_DIR=/opt/ghidra
+export ANDROID_HOME=/home/amine/Android/Sdk
+export PATH=$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH
